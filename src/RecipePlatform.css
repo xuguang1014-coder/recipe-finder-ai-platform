@@ -1,0 +1,231 @@
+/* General Layout */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.main-content {
+    flex: 3;
+    min-width: 300px;
+}
+
+.sidebar {
+    flex: 1;
+    min-width: 300px;
+}
+
+/* Search Container */
+.search-container {
+    display: flex;
+    background: #fff;
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+#search-input {
+    flex-grow: 1;
+    border: none;
+    padding: 1rem;
+    font-size: 1rem;
+    border-radius: 8px 0 0 8px;
+}
+
+#search-input:focus {
+    outline: none;
+}
+
+#search-button {
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+
+#search-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Loading Spinner */
+.loader {
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #2575fc;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 2rem auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.placeholder-text {
+    text-align: center;
+    font-size: 1.2rem;
+    color: #888;
+    margin-top: 2rem;
+}
+
+/* Recipe Results */
+.results-container h2 {
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+#recipe-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.recipe-card-llm {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.recipe-card-llm img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.recipe-card-content {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.recipe-card-content h3 {
+    margin-top: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.recipe-details-llm {
+    flex-grow: 1;
+}
+
+.recipe-details-llm h4 {
+    font-size: 1.1rem;
+    color: #2575fc;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.add-to-list-btn {
+    align-self: flex-start;
+    background-color: #6a11cb;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background-color 0.3s ease;
+}
+
+/* Shopping List */
+.sidebar .shopping-list-container {
+    position: sticky;
+    top: 2rem;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.shopping-list-container h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+#shopping-list ul {
+    list-style: none;
+    padding: 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+#shopping-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.remove-item-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: #ff4d4d;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.remove-item-btn:hover {
+    color: #cc0000;
+}
+
+.shopping-list-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+}
+
+#buy-ingredients-btn, #clear-list-btn {
+    border: none;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#buy-ingredients-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+#clear-list-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+
+#grocery-links {
+    margin-top: 2rem;
+}
+
+#grocery-links h3 {
+    text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+    }
+}
