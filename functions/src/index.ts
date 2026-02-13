@@ -1,49 +1,58 @@
 import * as functions from "firebase-functions";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import OpenAI from "openai";
 
-const API_KEY = "AIzaSyCa0LZw-cfdBFHVFPTS3-Su3qKgQlmTeHY";
-const genAI = new GoogleGenerativeAI(API_KEY);
+// Initialize OpenAI with the API key from Firebase config
+const openai = new OpenAI({
+  apiKey: functions.config().openai.key,
+});
 
 export const llmSearch = functions.https.onCall(async (data, context) => {
-  const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+  // Ensure the user has provided a query
+  if (!data.query) {
+    throw new functions.https.HttpsError(
+      "invalid-argument",
+      "The function must be called with one argument 'query' containing the recipe search.",
+    );
+  }
 
   const query = data.query;
-  const prompt = `You are a helpful recipe assistant. A user is searching for a recipe.
-
-User query: "${query}"
-
-Based on this query, provide a recipe in the following JSON format:
-
-{
-  "recipe": {
-    "name": "Recipe Name",
-    "description": "A short, enticing description of the recipe.",
-    "ingredients": [
-      {
-        "name": "Ingredient Name",
-        "quantity": "e.g., 1 cup, 2 tbsp, 100g"
-      }
-    ],
-    "instructions": [
-      "Step 1...",
-      "Step 2..."
-    ]
-  }
-}
-
-Do not include any other text or formatting in your response. Just the JSON.`;
+  const systemPrompt = `You are a helpful recipe assistant. A user is searching for a recipe.
+Based on the user's query, provide a single, delicious recipe in a specific JSON format.
+The JSON object must have a single root key named "recipe".
+The "recipe" object must contain the following keys: "name", "description", "ingredients" (an array of objects with "name" and "quantity"), and "instructions" (an array of strings).
+Do not include any other text, formatting, or introductory sentences in your response. Your entire response must be only the JSON object.`;
 
   try {
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = await response.text();
+    const completion = await openai.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content: systemPrompt,
+        },
+        {
+          role: "user",
+          content: query,
+        },
+      ],
+      model: "gpt-3.5-turbo",
+      response_format: { type: "json_object" },
+    });
 
-    // The response from the LLM is a string, so we need to parse it into a JSON object.
-    const json = JSON.parse(text);
+    const jsonResponse = completion.choices[0].message.content;
+
+    if (!jsonResponse) {
+      throw new Error("Received an empty response from OpenAI.");
+    }
+
+    // The response from the LLM is a JSON string, so we need to parse it.
+    const json = JSON.parse(jsonResponse);
 
     return json;
   } catch (error) {
-    console.error("Error calling Gemini API:", error);
-    throw new functions.https.HttpsError("internal", "Failed to generate recipe from LLM.");
+    console.error("Error calling OpenAI API:", error);
+    throw new functions.https.HttpsError(
+      "internal",
+      "Failed to generate recipe from LLM.",
+    );
   }
 });
